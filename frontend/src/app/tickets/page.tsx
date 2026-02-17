@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getTickets } from "@/lib/tickets.api";
 import { Button } from "@/components/ui/button";
@@ -20,8 +23,20 @@ function formatDate(d?: string) {
   return isNaN(dt.getTime()) ? "-" : dt.toLocaleString();
 }
 
-export default async function TicketsPage() {
-  const tickets: Ticket[] = await getTickets();
+export default function TicketsPage() {
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const data = await getTickets();
+        setTickets(data);
+      } catch (e: unknown) {
+        setErr(String((e as Error).message || e));
+      }
+    })();
+  }, []);
 
   return (
     <div className="space-y-4">
@@ -32,6 +47,11 @@ export default async function TicketsPage() {
             Color-coded by urgency. Click a ticket to edit the AI draft and
             resolve.
           </p>
+          {err ? (
+            <pre style={{ color: "crimson", whiteSpace: "pre-wrap" }}>
+              {err}
+            </pre>
+          ) : null}
         </div>
 
         <Button asChild>
